@@ -1,0 +1,36 @@
+# IT/DMZ segment 172.20.1.0/24  --[ firewall .254 ]--  OT segment 172.20.2.0/24 (PLC .10)
+x-base: &base
+  build: {context: ., dockerfile: docker/Dockerfile}
+  image: modbus-lab:latest
+  cap_add: [NET_ADMIN]
+  volumes: ["./results:/results"]
+services:
+  plc:
+    <<: *base
+    command: python -m lab.plc --port 502 --journal /results/plc_journal.jsonl
+    environment: {ROUTE: "172.20.1.0/24 via 172.20.2.254"}
+    networks: {ot: {ipv4_address: 172.20.2.10}}
+  firewall:
+    <<: *base
+    command: python -m lab.gateway --port 5020 --upstream 172.20.2.10:502 --policy /app/lab/policy.json
+    sysctls: ["net.ipv4.ip_forward=1"]
+    networks: {it: {ipv4_address: 172.20.1.254}, ot: {ipv4_address: 172.20.2.254}}
+    depends_on: [plc]
+  scada:
+    <<: *base
+    command: sleep infinity
+    environment: {ROUTE: "172.20.2.0/24 via 172.20.1.254"}
+    networks: {it: {ipv4_address: 172.20.1.10}}
+  engws:
+    <<: *base
+    command: sleep infinity
+    environment: {ROUTE: "172.20.2.0/24 via 172.20.1.254"}
+    networks: {it: {ipv4_address: 172.20.1.20}}
+  attacker:
+    <<: *base
+    command: sleep infinity
+    environment: {ROUTE: "172.20.2.0/24 via 172.20.1.254"}
+    networks: {it: {ipv4_address: 172.20.1.66}}
+networks:
+  it: {driver: bridge, ipam: {config: [{subnet: 172.20.1.0/24, gateway: 172.20.1.1}]}}
+  ot: {driver: bridge, ipam: {config: [{subnet: 172.20.2.0/24, gateway: 172.20.2.1}]}}
