@@ -128,6 +128,16 @@ captures: `<cfg>_it.pcap` (client side) and `<cfg>_ot.pcap` (what actually reach
 | pcap audit says "not a classic pcap" | tcpdump must write classic pcap (the default), do not pass `--pcapng` |
 | Clean up | `docker compose down -v` |
 
+## Associated paper
+This repository is the experimental code behind the paper:
+
+> **Enforcing Read-Only Policy on Industrial Modbus/TCP: Stream-Reassembling
+> Inspection versus Port and Per-Packet Filtering**
+> Department of Computer Science and Engineering, Ramaiah University of Applied Sciences, Bengaluru, India
+
+The paper reports the results produced by this testbed. It is not included in this
+repository; running `orchestrate.py` and `analyze.py` regenerates the underlying data.
+
 ## Disclaimer
 
 This is an educational lab. Run the attack tooling only inside the provided
